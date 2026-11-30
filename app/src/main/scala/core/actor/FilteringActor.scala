@@ -6,7 +6,7 @@ import core.datatype.{ReceivedParticleData, ReceivedRfidData, ReceivedTempData}
 
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 
-import java.time.LocalTime
+import java.time.{Duration, LocalDateTime}
 
 import scala.util.Try
 import scala.util.Success
@@ -35,7 +35,7 @@ object FilteringActor {
                      minTemperature: Double = -40.0,
                      maxTemperature: Double = 85.0,
                      minHumidity: Double = -40.0,
-                     maxHumidity: Double = 85.0
+                     maxHumidity: Double = 850.0
                    )
 
   /**
@@ -82,14 +82,11 @@ class FilteringActor(nextActor: ActorRef, filterConfig: FilterConfig) extends Ac
    * @return True if the difference between dataTime and current time is lower or equals than maxTimeDifferenceAuthorised, false otherwise
    */
   def isValidTime(dataTime: String, maxTimeDifferenceAuthorised: Int): Boolean = {
-    val currentTime = LocalTime.now()
+    val currentTime = LocalDateTime.now()
 
-    Try(LocalTime.parse(dataTime)) match {
-
+    Try(LocalDateTime.parse(dataTime)) match {
       case Success(parsedTime) =>
-        val difference =
-          currentTime.toSecondOfDay - parsedTime.toSecondOfDay // Maybe putting the day will be necessary ?
-
+        val difference = Duration.between(parsedTime, currentTime).getSeconds
         difference >= 0 && difference <= maxTimeDifferenceAuthorised
 
       case Failure(_) =>

@@ -28,7 +28,8 @@ abstract class HistoryActor [V](maxHistory: Int) extends Actor with Logging {
 
     case data =>
        extractValue(data) match {
-         case Some(d) =>  history = (history :+ d).takeRight(maxHistory)
+         case Some(d) =>
+           history = (history :+ d).takeRight(maxHistory)
          case None => {}
       }
 

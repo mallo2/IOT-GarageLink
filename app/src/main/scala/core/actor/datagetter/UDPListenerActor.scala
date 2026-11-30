@@ -7,7 +7,7 @@ import org.apache.pekko.actor.{Actor, ActorRef, Props}
 import org.apache.pekko.io.{IO, Udp}
 
 import java.net.InetSocketAddress
-import java.time.LocalTime
+import java.time.LocalDateTime
 import scala.util.Try
 
 object UDPListenerActor {
@@ -40,7 +40,8 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
     case Udp.Received(data, remote) =>
       val processed = checkAndFormatData(data.utf8String)
       processed match {
-        case Some(wellFormatedData) => nextActor ! wellFormatedData
+        case Some(wellFormatedData) =>
+          nextActor ! wellFormatedData
         case None => {}
       }
   }
@@ -68,7 +69,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
     val values = rawValues.map(v => Try(v.toDouble).toOption)
     val flattenValues = values.flatten.toList
 
-    if (Try(LocalTime.parse(timeStamp)).isFailure)
+    if (Try(LocalDateTime.parse(timeStamp)).isFailure)
       return None
 
     sensorName.match {
