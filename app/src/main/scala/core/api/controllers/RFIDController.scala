@@ -1,7 +1,7 @@
 package core.api.controllers
 
 import core.actor.RFIDActor
-import core.traits.ApiController
+import core.traits.ControllerEndpoints
 import io.circe.generic.auto.*
 import org.apache.pekko.actor.ActorRef
 import org.apache.pekko.pattern.ask
@@ -17,7 +17,7 @@ import scala.concurrent.{ExecutionContext, Future}
 
 final case class ToolStatus(tag: String, state: String)
 
-class RFIDController(rfidActor: ActorRef)(using ExecutionContext) extends ApiController:
+class RFIDController(rfidActor: ActorRef)(using ExecutionContext) extends ControllerEndpoints:
   private given Timeout = Timeout(3.seconds)
 
   private val base = endpoint.get.in("rfid")
