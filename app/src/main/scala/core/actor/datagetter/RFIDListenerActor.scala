@@ -41,8 +41,10 @@ class RFIDListenerActor(nextActor: ActorRef) extends Actor, Logging {
 
   def ready(): Receive = {
     case TagRead(tag) =>
-      val processed = process_data(tag)
-      nextActor ! processed
+      process_data(tag) match {
+        case Some(data) => nextActor ! data
+        case None => logger.warn(s"Tag RFID vide ignoré : '$tag'")
+      }
 
     case Detached =>
       logger.warn("RFID reader detached, waiting for it to come back")
