@@ -10,7 +10,7 @@ object RFIDActor {
   final case class Get(tag: String) 
   case object GetAll 
 
-  private val MaxTools = 3
+  private val Tools = List("hammer", "screwdriver", "wrench")
 
     /**
    * Create Props for a RFIDActor .
@@ -23,20 +23,18 @@ object RFIDActor {
 class RFIDActor extends Actor with ActorLogging {
   import RFIDActor.*
 
-  private var states = Map.empty[String, ToolState]
+  private var states: Map[String, ToolState] = Tools.map(tag => tag -> ToolState.In).toMap
 
   def receive: Receive = {
     case Scan(tag, time) =>
-      val isNew = !states.contains(tag)
+      states.get(tag) match
+        case Some(current) =>
+          val next = if current == ToolState.In then ToolState.Out else ToolState.In
+          states = states.updated(tag, next)
+          log.info("Tool {} : {} -> {} at {}", tag, current, next, time)
 
-      if (isNew && states.size >= MaxTools)
-        log.warning("Tool {} ignored: max number of tools ({}) reached", tag, MaxTools)
-      else {
-        val current = states.getOrElse(tag, ToolState.Out)
-        val next    = if current == ToolState.In then ToolState.Out else ToolState.In
-        states = states.updated(tag, next)
-        log.info("Tool {} : {} -> {} at {}", tag, current, next, time)
-      }
+        case None =>
+          log.warning("Unknown tag {} ignored", tag)
 
     case Get(tag) => sender() ! states.get(tag)
     case GetAll   => sender() ! states
