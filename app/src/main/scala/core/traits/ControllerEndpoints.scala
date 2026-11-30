@@ -7,5 +7,5 @@ import scala.concurrent.Future
 /**
  * Traits to enforce controller to declared their endpoints
  */
-trait ApiController:
+trait ControllerEndpoints:
   def endpoints: List[ServerEndpoint[Any, Future]]
