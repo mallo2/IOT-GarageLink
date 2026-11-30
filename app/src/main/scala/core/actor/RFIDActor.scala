@@ -1,6 +1,6 @@
 package core.actor
 
-import org.apache.pekko.actor.{Actor, ActorLogging, Props}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 
 object RFIDActor {
   enum ToolState: 
@@ -15,12 +15,14 @@ object RFIDActor {
     /**
    * Create Props for a RFIDActor .
    *
+   * @param notificationsActor acteur qui envoie les push
    * @return a Props for creating a RFIDActor
    */
-  def props(): Props = Props(new RFIDActor)
+  def props(notificationsActor: ActorRef): Props =
+    Props(new RFIDActor(notificationsActor))
 }
 
-class RFIDActor extends Actor with ActorLogging {
+class RFIDActor(notificationsActor: ActorRef) extends Actor with ActorLogging {
   import RFIDActor.*
 
   private var states: Map[String, ToolState] = Tools.map(tag => tag -> ToolState.In).toMap
@@ -32,6 +34,9 @@ class RFIDActor extends Actor with ActorLogging {
           val next = if current == ToolState.In then ToolState.Out else ToolState.In
           states = states.updated(tag, next)
           log.info("Tool {} : {} -> {} at {}", tag, current, next, time)
+          
+          if next == ToolState.In then
+            notificationsActor ! NotificationsActor.ToolAvailable(tag)
 
         case None =>
           log.warning("Unknown tag {} ignored", tag)
