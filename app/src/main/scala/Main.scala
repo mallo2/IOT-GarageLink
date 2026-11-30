@@ -1,7 +1,7 @@
 import core.actor.datagetter.{FakeDataGeneratorActor, RFIDListenerActor, UDPListenerActor}
 import core.actor.{DispatcherActor, FilteringActor, ParticleActor, RFIDActor, TemperatureActor}
 import core.api.HttpServer
-import core.api.controllers.{HealthController, ParticleController, TemperatureController}
+import core.api.controllers.{HealthController, ParticleController, TemperatureController, RFIDController}
 import core.config.AppConfig
 import org.apache.pekko.actor.typed.scaladsl.adapter.*
 import org.apache.pekko.actor.{ActorRef, ActorSystem}
@@ -44,7 +44,8 @@ private def startHttpServer(actors: Actors)(using typed.ActorSystem[Nothing], Ex
       controllers = List(
         HealthController(),
         TemperatureController(actors.temperature),
-        ParticleController(actors.particle)
+        ParticleController(actors.particle),
+        RFIDController(actors.rfid)
       ),
       host = AppConfig.httpHost,
       port = AppConfig.httpPort,
