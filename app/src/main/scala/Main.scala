@@ -35,7 +35,7 @@ private def startHttpServer(actors: Actors)(using typed.ActorSystem[Nothing], Ex
       controllers = List(
         HealthController(),
         TemperatureController(actors.temperature),
-        ParticleController(actors.particular),
+        ParticleController(actors.particle),
         RFIDController(actors.rfid)
       ),
       host = AppConfig.httpHost,
