@@ -37,6 +37,6 @@ class DispatcherActor(temperatureActor: ActorRef, particularActor: ActorRef, rfi
     case p: ReceivedParticuleData => 
       particularActor ! p
 
-    case r: ReceivedRfidData =>
-      rfidActor ! RFIDActor.Scan(r.tag, r.time)
+    case rfidData: ReceivedRfidData =>
+      rfidActor ! RFIDActor.Scan(rfidData.tag, rfidData.time)
 }
