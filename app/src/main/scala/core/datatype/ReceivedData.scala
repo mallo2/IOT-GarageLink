@@ -5,7 +5,7 @@ package core.datatype
  */
 sealed trait ReceivedData
 
-case class ReceivedParticuleData(
+case class ReceivedParticleData(
                                   id: String,
                                   ufp: Double,
                                   fp: Double,
