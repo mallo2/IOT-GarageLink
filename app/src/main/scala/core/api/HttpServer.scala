@@ -1,6 +1,6 @@
 package core.api
 
-import core.traits.ApiController
+import core.traits.ControllerEndpoints
 import org.apache.pekko.actor.typed.ActorSystem
 import org.apache.pekko.http.scaladsl.Http
 import sttp.tapir.server.interceptor.cors.{CORSConfig, CORSInterceptor}
@@ -9,9 +9,9 @@ import sttp.tapir.swagger.bundle.SwaggerInterpreter
 
 import scala.concurrent.{ExecutionContext, Future}
 
-object HttpServer:
+object HttpServer{
 
-  def start(controllers: List[ApiController], host: String, port: Int, allowedOrigins: List[String])(using system: ActorSystem[?], ec: ExecutionContext): Future[Http.ServerBinding] =
+  def start(controllers: List[ControllerEndpoints], host: String, port: Int, allowedOrigins: List[String])(using system: ActorSystem[?], ec: ExecutionContext): Future[Http.ServerBinding] = {
     val corsConfig =
       if allowedOrigins.isEmpty then CORSConfig.default.allowAllOrigins
       else CORSConfig.default.allowMatchingOrigins(allowedOrigins.toSet.contains)
@@ -27,3 +27,5 @@ object HttpServer:
     val route = PekkoHttpServerInterpreter(serverOptions).toRoute(apiEndpoints ++ docsEndpoints)
 
     Http().newServerAt(host, port).bind(route)
+  }
+}

@@ -1,7 +1,7 @@
 package core.actor.datagetter
 
 
-import core.datatype.{ReceivedData, ReceivedParticuleData, ReceivedTempData}
+import core.datatype.{ReceivedData, ReceivedParticleData, ReceivedTempData}
 import core.traits.Logging
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 import org.apache.pekko.io.{IO, Udp}
@@ -39,7 +39,10 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
   def ready(): Receive = {
     case Udp.Received(data, remote) =>
       val processed = checkAndFormatData(data.utf8String)
-      nextActor ! processed
+      processed match {
+        case Some(wellFormatedData) => nextActor ! wellFormatedData
+        case None => {}
+      }
   }
 
   /**
@@ -72,7 +75,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
       case "pms5003" =>
         if (values.length == 3) {
           Some(
-            ReceivedParticuleData(
+            ReceivedParticleData(
               id = sensorName,
               ufp = flattenValues(0),
               fp = flattenValues(1),

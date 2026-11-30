@@ -1,13 +1,11 @@
 package core.actor
 
-import org.apache.pekko.actor.{Actor, ActorLogging, Props}
+import core.api.controllers.TemperatureValue
+import core.datatype.ReceivedTempData
+import org.apache.pekko.actor.Props
 
 object TemperatureActor {
-  final case class Record(value: Double)
-  case object Get
-  case object GetAll
-
-  private val MaxHistory = 1000
+  export HistoryActor.{Get, GetAll}
 
   /**
    * Create Props for a Temperature Actor .
@@ -17,17 +15,13 @@ object TemperatureActor {
   def props(): Props = Props(new TemperatureActor)
 }
 
-class TemperatureActor extends Actor with ActorLogging {
-  import TemperatureActor.*
+class TemperatureActor extends HistoryActor[TemperatureValue](100) {
+  override protected def extractValue(temperatureData: Any): Option[TemperatureValue] = {
 
-  private var history = Vector.empty[Double]
+     temperatureData match {
+       case temperatureData: ReceivedTempData => Some(TemperatureValue(temperatureData.temperature))
+       case _ => None
+     }
 
-  def receive: Receive = {
-    case Record(v) =>
-      history = (history :+ v).takeRight(MaxHistory)
-      log.info("Temps value {}", v)
-
-    case Get    => sender() ! history.lastOption
-    case GetAll => sender() ! history
   }
 }

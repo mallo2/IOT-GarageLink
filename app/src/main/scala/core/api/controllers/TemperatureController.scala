@@ -1,7 +1,7 @@
 package core.api.controllers
 
 import core.actor.TemperatureActor
-import core.traits.ApiController
+import core.traits.ControllerEndpoints
 import io.circe.generic.auto.*
 import org.apache.pekko.actor.ActorRef
 import org.apache.pekko.pattern.ask
@@ -15,10 +15,10 @@ import sttp.tapir.server.ServerEndpoint
 import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
-final case class TemperatureValue(value: Double)
-final case class TemperatureHistory(values: Vector[Double])
+final case class TemperatureValue(temperature: Double)
+final case class TemperatureHistory(temperatureValues: Vector[TemperatureValue])
 
-class TemperatureController(temperatureActor: ActorRef)(using ExecutionContext) extends ApiController:
+class TemperatureController(temperatureActor: ActorRef)(using ExecutionContext) extends ControllerEndpoints{
   private given Timeout = Timeout(3.seconds)
 
   private val base = endpoint.get.in("temperature")
@@ -29,8 +29,8 @@ class TemperatureController(temperatureActor: ActorRef)(using ExecutionContext) 
       .errorOut(statusCode(StatusCode.NotFound))
       .serverLogic[Future] { _ =>
         (temperatureActor ? TemperatureActor.Get)
-          .mapTo[Option[Double]]
-          .map(_.map(TemperatureValue.apply).toRight(()))
+          .mapTo[Option[TemperatureValue]]
+          .map(_.toRight(()))
       }
 
   private val history =
@@ -39,8 +39,9 @@ class TemperatureController(temperatureActor: ActorRef)(using ExecutionContext) 
       .out(jsonBody[TemperatureHistory])
       .serverLogicSuccess[Future] { _ =>
         (temperatureActor ? TemperatureActor.GetAll)
-          .mapTo[Vector[Double]]
+          .mapTo[Vector[TemperatureValue]]
           .map(TemperatureHistory.apply)
       }
 
   val endpoints: List[ServerEndpoint[Any, Future]] = List(current, history)
+}
