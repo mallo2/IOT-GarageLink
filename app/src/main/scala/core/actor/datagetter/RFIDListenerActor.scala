@@ -1,7 +1,6 @@
 package core.actor.datagetter
 
 import com.phidget22.RFID
-import core.actor.datagetter.RFIDListenerActor
 import core.datatype.{ReceivedData, ReceivedRfidData}
 import core.traits.Logging
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
