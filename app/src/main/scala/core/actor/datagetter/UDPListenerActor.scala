@@ -2,12 +2,11 @@ package core.actor.datagetter
 
 
 import core.datatype.{ReceivedData, ReceivedParticleData, ReceivedTempData}
-import core.traits.Logging
-import org.apache.pekko.actor.{Actor, ActorRef, Props}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 import org.apache.pekko.io.{IO, Udp}
 
 import java.net.InetSocketAddress
-import java.time.{LocalDateTime, LocalTime}
+import java.time.LocalDateTime
 import scala.util.Try
 
 object UDPListenerActor {
@@ -24,7 +23,7 @@ object UDPListenerActor {
   def props(nextActor:ActorRef,ip:String,port:Int): Props = Props(new UDPListenerActor(nextActor, ip, port))
 }
 
-class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor, Logging {
+class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor with ActorLogging {
 
   import context.system
 
@@ -32,7 +31,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
 
   def receive: Receive = {
     case Udp.Bound(local) =>
-      logger.info(s"UDP listener successfully bound on $local")
+      log.info(s"UDP listener successfully bound on $local")
       context.become(ready())
   }
 

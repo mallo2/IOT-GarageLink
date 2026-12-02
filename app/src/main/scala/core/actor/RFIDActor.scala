@@ -3,7 +3,8 @@ package core.actor
 import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 
 object RFIDActor {
-  enum ToolState: 
+
+  enum ToolState:
     case In, Out 
 
   final case class Scan(tag: String, time: String) 

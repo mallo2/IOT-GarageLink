@@ -2,12 +2,16 @@ package core.actor.datagetter
 
 import com.phidget22.VoltageRatioInput
 import core.datatype.ReceivedWeightData
-import core.traits.Logging
-import org.apache.pekko.actor.{Actor, ActorRef, Props}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 
 import java.time.LocalDateTime
 
 object WeightListenerActor {
+
+  private case object Attached
+  private case object Detached
+  private case class VoltageRatio(ratio: Double)
+
 
   /**
    * Create Props for a WeightListenerActor .
@@ -21,10 +25,9 @@ object WeightListenerActor {
     Props(new WeightListenerActor(nextActor, sensor))
 }
 
-class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extends Actor, Logging {
-  private case object Attached
-  private case object Detached
-  private case class VoltageRatio(ratio:Double)
+class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extends Actor with ActorLogging {
+
+  import WeightListenerActor._
 
   // Value to make the taring
   private val gain =  889227.185161838
@@ -48,7 +51,7 @@ class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extend
       sensor.setBridgeEnabled(true)
       offset=0
       sampleTaken=0
-      logger.info("Weighing sensor successfully attached")
+      log.info("Weight sensor successfully attached")
       context.become(taring())
   }
 
@@ -60,7 +63,7 @@ class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extend
         sampleTaken+=1
       }else{
         offset = offset / numSamples
-        logger.info(s"Tare done with offset : $offset")
+        log.info(s"Tare done with offset : $offset")
         context.become(ready())
       }
   }
@@ -74,7 +77,7 @@ class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extend
 
 
     case Detached =>
-      logger.warn("Weighing sensor reader detached, waiting for it to come back")
+      log.warning("Weighing sensor reader detached, waiting for it to come back")
       context.become(receive)
   }
 
