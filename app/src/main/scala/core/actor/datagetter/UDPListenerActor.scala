@@ -7,7 +7,7 @@ import org.apache.pekko.actor.{Actor, ActorRef, Props}
 import org.apache.pekko.io.{IO, Udp}
 
 import java.net.InetSocketAddress
-import java.time.LocalTime
+import java.time.{LocalDateTime, LocalTime}
 import scala.util.Try
 
 object UDPListenerActor {
@@ -46,7 +46,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
   }
 
   /**
-   * Check whether the rawdata received respect the expected format (sensorName;Values;HH:mm:ss) and transform it into a new one
+   * Check whether the rawdata received respect the expected format (sensorName;Values;timestamps) and transform it into a new one
    *
    * @param rawData The data received from udp port in a raw format
    *
@@ -68,7 +68,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
     val values = rawValues.map(v => Try(v.toDouble).toOption)
     val flattenValues = values.flatten.toList
 
-    if (Try(LocalTime.parse(timeStamp)).isFailure)
+    if (Try(LocalDateTime.parse(timeStamp)).isFailure)
       return None
 
     sensorName.match {

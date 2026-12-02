@@ -5,6 +5,8 @@ import core.datatype.ReceivedWeightData
 import core.traits.Logging
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 
+import java.time.LocalDateTime
+
 object WeightListenerActor {
 
   /**
@@ -67,8 +69,8 @@ class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extend
 
     case VoltageRatio(ratio) =>
       val grams = (ratio - offset) * gain
-
-
+      val processed= process_data(grams)
+      nextActor ! processed
 
 
     case Detached =>
@@ -78,14 +80,20 @@ class WeightListenerActor(nextActor: ActorRef, sensor: VoltageRatioInput) extend
 
 
   /**
-   * Check whether the rawWeightData received respect the expected format and transform it into a new one
+   * Transform the rawWeightData into the new expected format
    *
    * @param rawWeightData the raw weight data received from the weight phidget
-   * @return Some(data) if the raw weight data respect the expected format, None otherwise
+   * @return The rawWeightData into the new format
    */
-  private def process_data(rawWeightData: Double): Option[ReceivedWeightData] = {
-    
-    
+  private def process_data(rawWeightData: Double): ReceivedWeightData = {
+    val currentTime = LocalDateTime.now().toString
+    if(rawWeightData<=0){
+      ReceivedWeightData(0, time = currentTime)
+    }else{
+      ReceivedWeightData(rawWeightData, time = currentTime)
+    }
+
+
   }
 
 }

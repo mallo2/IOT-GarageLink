@@ -1,5 +1,5 @@
 package core.actor
-import core.datatype.{ReceivedParticleData, ReceivedTempData, ReceivedRfidData}
+import core.datatype.{ReceivedParticleData, ReceivedRfidData, ReceivedTempData, ReceivedWeightData}
 import core.traits.Logging
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 
@@ -29,6 +29,8 @@ class DispatcherActor(temperatureActor: ActorRef, particularActor: ActorRef, rfi
 
     case rfidData: ReceivedRfidData =>
       rfidActor ! RFIDActor.Scan(rfidData.tag, rfidData.time)
+
+    case weightData: ReceivedWeightData => logger.debug(s"$weightData")
 
     case other => logger.debug(s"ignored $other")
   }

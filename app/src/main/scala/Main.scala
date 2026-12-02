@@ -1,4 +1,5 @@
-import core.actor.datagetter.{FakeDataGeneratorActor, RFIDListenerActor, UDPListenerActor}
+import com.phidget22.VoltageRatioInput
+import core.actor.datagetter.{FakeDataGeneratorActor, RFIDListenerActor, UDPListenerActor, WeightListenerActor}
 import core.actor.{DispatcherActor, FilteringActor, NotificationsActor, ParticleActor, RFIDActor, TemperatureActor}
 import core.api.HttpServer
 import core.api.controllers.{HealthController, NotificationsController, ParticleController, RFIDController, TemperatureController}
@@ -19,6 +20,7 @@ final case class Actors(
                          dispatcher: ActorRef,
                          udpListener: ActorRef,
                          rfidListener: ActorRef,
+                         weightListener: ActorRef,
                          filteringActor: ActorRef,
 //                         fakeDataGeneratorActor: ActorRef,
 )
@@ -33,11 +35,13 @@ private def createActors()(using system: ActorSystem, notificationsPush: Notific
   val filteringConfig = FilteringActor.FilterConfig()
   val filteringActor = system.actorOf(FilteringActor.props(dispatcher, filteringConfig), "filtering")
 
+  val sensor= new VoltageRatioInput()
+  val weightListener= system.actorOf(WeightListenerActor.props(filteringActor,sensor),"weight-listener")
   val udpListener = system.actorOf(UDPListenerActor.props(filteringActor, AppConfig.udpHost, AppConfig.udpPort), "udp")
   val rfidListener = system.actorOf(RFIDListenerActor.props(filteringActor), "rfid-listener")
 //  val fakeDataGeneratorActor= system.actorOf(FakeDataGeneratorActor.props(filteringActor),"fake-data")
 
-  Actors(temperature, particle, rfid, notificationsActor, dispatcher, udpListener, rfidListener, filteringActor)
+  Actors(temperature, particle, rfid, notificationsActor, dispatcher, udpListener, rfidListener,weightListener,filteringActor)
 }
 
 private def startHttpServer(actors: Actors)(using typedSystem: typed.ActorSystem[Nothing], ec: ExecutionContext, notificationsPush: NotificationsPush): Unit = {

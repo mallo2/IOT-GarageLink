@@ -5,7 +5,7 @@ import core.datatype.{ReceivedData, ReceivedRfidData}
 import core.traits.Logging
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 
-import java.time.LocalTime
+import java.time.{LocalDateTime, LocalTime}
 import java.time.format.DateTimeFormatter
 
 
@@ -65,10 +65,8 @@ class RFIDListenerActor(nextActor: ActorRef) extends Actor, Logging {
     if (tag.isEmpty)
       return None
 
-    val formatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-    val rfidtime = LocalTime.now()
-    val formattedTime = rfidtime.format(formatter) 
+    val currentTime = LocalDateTime.now().toString
 
-    Some(ReceivedRfidData(tag = tag, time = formattedTime))
+    Some(ReceivedRfidData(tag = tag, time = currentTime))
   }
 }
