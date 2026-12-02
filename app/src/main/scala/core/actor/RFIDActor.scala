@@ -24,7 +24,7 @@ object RFIDActor {
 }
 
 class RFIDActor(notificationsActor: ActorRef) extends Actor with ActorLogging {
-  import RFIDActor.*
+  import RFIDActor._
 
   private var states: Map[String, ToolState] = Tools.map(tag => tag -> ToolState.In).toMap
 
