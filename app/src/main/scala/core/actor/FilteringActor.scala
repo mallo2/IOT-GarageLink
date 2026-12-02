@@ -80,7 +80,6 @@ class FilteringActor(nextActor: ActorRef, filterConfig: FilterConfig) extends Ac
 
   }
 
-
   /**
    * Check whether the difference between a timestamp and the current time is lower or equals than maxTimeDifferenceAuthorised
    *
