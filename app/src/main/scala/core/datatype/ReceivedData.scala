@@ -25,3 +25,8 @@ case class ReceivedRfidData(
                               tag: String,
                               time: String
                             ) extends ReceivedData
+
+case class ReceivedWeightData(
+                             weight: Double,
+                             time: String
+                             )extends ReceivedData
