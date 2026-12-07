@@ -2,8 +2,8 @@ package core.actor.datagetter
 
 
 import core.datatype.{ReceivedData, ReceivedParticleData, ReceivedTempData}
-import core.traits.Logging
-import org.apache.pekko.actor.{Actor, ActorRef, Props}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
+import core.health.ArduinoHealth
 import org.apache.pekko.io.{IO, Udp}
 
 import java.net.InetSocketAddress
@@ -24,7 +24,7 @@ object UDPListenerActor {
   def props(nextActor:ActorRef,ip:String,port:Int): Props = Props(new UDPListenerActor(nextActor, ip, port))
 }
 
-class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor, Logging {
+class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor with ActorLogging {
 
   import context.system
 
@@ -32,13 +32,14 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
 
   def receive: Receive = {
     case Udp.Bound(local) =>
-      logger.info(s"UDP listener successfully bound on $local")
+      log.info(s"UDP listener successfully bound on $local")
       context.become(ready())
   }
 
   def ready(): Receive = {
     case Udp.Received(data, remote) =>
       val processed = checkAndFormatData(data.utf8String)
+      if processed.isDefined then ArduinoHealth.markDataReceived()
       processed match {
         case Some(wellFormatedData) =>
           nextActor ! wellFormatedData
@@ -47,7 +48,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
   }
 
   /**
-   * Check whether the rawdata received respect the expected format (sensorName;Values;HH:mm:ss) and transform it into a new one
+   * Check whether the rawdata received respect the expected format (sensorName;Values;timestamps) and transform it into a new one
    *
    * @param rawData The data received from udp port in a raw format
    *

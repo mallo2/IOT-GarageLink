@@ -1,16 +1,13 @@
 package core.actor
 
-import core.traits.Logging
-import org.apache.pekko.actor.Actor
-import scala.reflect.ClassTag
+import org.apache.pekko.actor.{Actor, ActorLogging}
 
 object HistoryActor {
   case object Get
   case object GetAll
 }
 
-
-abstract class HistoryActor [V](maxHistory: Int) extends Actor with Logging {
+abstract class HistoryActor [V](maxHistory: Int) extends Actor with ActorLogging {
   import HistoryActor._
 
   require(maxHistory > 0)

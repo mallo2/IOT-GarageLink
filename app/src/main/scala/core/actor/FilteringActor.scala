@@ -1,9 +1,7 @@
 package core.actor
 
 import core.actor.FilteringActor.FilterConfig
-import core.datatype.{ReceivedParticleData, ReceivedRfidData, ReceivedTempData}
-
-
+import core.datatype.{ReceivedParticleData, ReceivedRfidData, ReceivedTempData, ReceivedWeightData}
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 
 import java.time.{Duration, LocalDateTime}
@@ -31,6 +29,7 @@ object FilteringActor {
                      maxParticleAge: Int = 30,
                      maxTempAge: Int = 30,
                      maxRFIDAge: Int= 30,
+                     maxWeightAge: Int= 30,
 
                      minTemperature: Double = -40.0,
                      maxTemperature: Double = 85.0,
@@ -70,11 +69,18 @@ class FilteringActor(nextActor: ActorRef, filterConfig: FilterConfig) extends Ac
       if (isValidTime(rfidData.time, filterConfig.maxRFIDAge)) {
         nextActor ! rfidData
       }
+
+    case weightData: ReceivedWeightData =>
+      if (isValidTime(weightData.time,filterConfig.maxWeightAge)&&
+        isBetween(weightData.weight,filterConfig.minWeight,filterConfig.maxWeight)
+      ) {
+        nextActor ! weightData
+      }
+
   }
 
-
   /**
-   * Check whether the difference between a timestamp (HH:MM:SS) and the current time is lower or equals than maxTimeDifferenceAuthorised
+   * Check whether the difference between a timestamp and the current time is lower or equals than maxTimeDifferenceAuthorised
    *
    * @param dataTime the timestamp that should be compared with the current time
    * @param maxTimeDifferenceAuthorised the maximum difference authorized between the timestamp and the current time
