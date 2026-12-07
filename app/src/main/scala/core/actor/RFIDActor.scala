@@ -3,7 +3,8 @@ package core.actor
 import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 
 object RFIDActor {
-  enum ToolState: 
+
+  enum ToolState:
     case In, Out 
 
   final case class Scan(tag: String, time: String) 
@@ -23,7 +24,7 @@ object RFIDActor {
 }
 
 class RFIDActor(notificationsActor: ActorRef) extends Actor with ActorLogging {
-  import RFIDActor.*
+  import RFIDActor._
 
   private var states: Map[String, ToolState] = Tools.map(tag => tag -> ToolState.In).toMap
 

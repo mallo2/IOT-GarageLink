@@ -2,13 +2,12 @@ package core.actor.datagetter
 
 
 import core.datatype.{ReceivedData, ReceivedParticleData, ReceivedTempData}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 import core.health.ArduinoHealth
-import core.traits.Logging
-import org.apache.pekko.actor.{Actor, ActorRef, Props}
 import org.apache.pekko.io.{IO, Udp}
 
 import java.net.InetSocketAddress
-import java.time.LocalTime
+import java.time.LocalDateTime
 import scala.util.Try
 
 object UDPListenerActor {
@@ -25,7 +24,7 @@ object UDPListenerActor {
   def props(nextActor:ActorRef,ip:String,port:Int): Props = Props(new UDPListenerActor(nextActor, ip, port))
 }
 
-class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor, Logging {
+class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor with ActorLogging {
 
   import context.system
 
@@ -33,7 +32,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
 
   def receive: Receive = {
     case Udp.Bound(local) =>
-      logger.info(s"UDP listener successfully bound on $local")
+      log.info(s"UDP listener successfully bound on $local")
       context.become(ready())
   }
 
@@ -48,7 +47,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
   }
 
   /**
-   * Check whether the rawdata received respect the expected format (sensorName;Values;HH:mm:ss) and transform it into a new one
+   * Check whether the rawdata received respect the expected format (sensorName;Values;timestamps) and transform it into a new one
    *
    * @param rawData The data received from udp port in a raw format
    *
@@ -70,7 +69,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
     val values = rawValues.map(v => Try(v.toDouble).toOption)
     val flattenValues = values.flatten.toList
 
-    if (Try(LocalTime.parse(timeStamp)).isFailure)
+    if (Try(LocalDateTime.parse(timeStamp)).isFailure)
       return None
 
     sensorName.match {

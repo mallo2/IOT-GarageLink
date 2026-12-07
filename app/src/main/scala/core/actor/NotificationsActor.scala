@@ -5,8 +5,8 @@ import org.apache.pekko.actor.{Actor, ActorLogging, Props}
 
 import scala.util.control.NonFatal
 
-object NotificationsActor:
-  def props(push: NotificationsPush): Props = Props(new NotificationsActor(push))
+object NotificationsActor {
+
 
   final case class Subscribe(token: String, tool: String)
   final case class Unsubscribe(token: String, tool: String)
@@ -16,7 +16,10 @@ object NotificationsActor:
   final case class SubscriptionResult(subscribed: Boolean)
   final case class ToolsResult(tools: Vector[String])
 
-class NotificationsActor(push: NotificationsPush) extends Actor with ActorLogging:
+  def props(push: NotificationsPush) = Props(new NotificationsActor(push))
+}
+
+class NotificationsActor(push: NotificationsPush) extends Actor with ActorLogging{
 
   import NotificationsActor.*
   import context.dispatcher
@@ -72,3 +75,4 @@ class NotificationsActor(push: NotificationsPush) extends Actor with ActorLoggin
             .foreach { error => log.error(error, "Échec de l'envoi des notifications pour l'outil {}", tool)}
         catch
           case NonFatal(error) => log.error(error, "Impossible de démarrer l'envoi des notifications pour {}", tool)
+  }

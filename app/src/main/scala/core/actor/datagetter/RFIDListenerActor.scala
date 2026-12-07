@@ -2,14 +2,15 @@ package core.actor.datagetter
 
 import com.phidget22.RFID
 import core.datatype.{ReceivedData, ReceivedRfidData}
-import core.traits.Logging
-import org.apache.pekko.actor.{Actor, ActorRef, Props}
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-
+import java.time.LocalDateTime
 
 object RFIDListenerActor {
+
+  private case object Attached
+  private case object Detached
+  private case class TagRead(tag: String)
 
   /**
    * Create Props for a RFIDListenerActor .
@@ -21,11 +22,10 @@ object RFIDListenerActor {
   def props(nextActor: ActorRef): Props = Props(new RFIDListenerActor(nextActor))
 }
 
-class RFIDListenerActor(nextActor: ActorRef) extends Actor, Logging {
+class RFIDListenerActor(nextActor: ActorRef) extends Actor with ActorLogging {
 
-  private case object Attached 
-  private case object Detached 
-  private case class TagRead(tag: String)
+  import RFIDListenerActor._
+
   private val reader = new RFID()
 
   reader.addAttachListener(_ => self ! Attached)
@@ -35,7 +35,7 @@ class RFIDListenerActor(nextActor: ActorRef) extends Actor, Logging {
 
   def receive: Receive = {
     case Attached =>
-      logger.info("RFID reader successfully attached")
+      log.info("RFID reader successfully attached")
       context.become(ready())
   }
 
@@ -43,11 +43,11 @@ class RFIDListenerActor(nextActor: ActorRef) extends Actor, Logging {
     case TagRead(tag) =>
       process_data(tag) match {
         case Some(data) => nextActor ! data
-        case None => logger.warn(s"Tag RFID vide ignoré : '$tag'")
+        case None => log.debug(s"Tag RFID vide ignoré : '$tag'")
       }
 
     case Detached =>
-      logger.warn("RFID reader detached, waiting for it to come back")
+      log.warning("RFID reader detached, waiting for it to come back")
       context.become(receive) 
   }
 
@@ -65,10 +65,8 @@ class RFIDListenerActor(nextActor: ActorRef) extends Actor, Logging {
     if (tag.isEmpty)
       return None
 
-    val formatter = DateTimeFormatter.ofPattern("HH:mm:ss")
-    val rfidtime = LocalTime.now()
-    val formattedTime = rfidtime.format(formatter) 
+    val currentTime = LocalDateTime.now().toString
 
-    Some(ReceivedRfidData(tag = tag, time = formattedTime))
+    Some(ReceivedRfidData(tag = tag, time = currentTime))
   }
 }

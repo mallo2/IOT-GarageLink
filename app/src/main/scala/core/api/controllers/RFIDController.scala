@@ -15,9 +15,12 @@ import sttp.tapir.server.ServerEndpoint
 import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
+// DTO that will be transformed into JSON
 final case class ToolStatus(tag: String, state: String)
 
 class RFIDController(rfidActor: ActorRef)(using ExecutionContext) extends ControllerEndpoints:
+
+  // Timeout for the ask to get a response and avoid infinite asking
   private given Timeout = Timeout(3.seconds)
 
   private val base = endpoint.get.in("rfid")
