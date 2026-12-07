@@ -34,7 +34,9 @@ object FilteringActor {
                      minTemperature: Double = -40.0,
                      maxTemperature: Double = 85.0,
                      minHumidity: Double = -40.0,
-                     maxHumidity: Double = 850.0
+                     maxHumidity: Double = 850,
+                     minWeight: Double = 0,
+                     maxWeight: Double = 750
                    )
 
   /**
