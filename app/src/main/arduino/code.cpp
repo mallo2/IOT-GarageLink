@@ -3,11 +3,11 @@
 #include <RTCZero.h>
 
 // Wi-Fi
-char ssid[] = "OnePlus15";
-char password[] = "anas.anaa";
+char ssid[] = "raspberry";
+char password[] = "123456789";
 
 // Adresse IP du Raspberry Pi
-IPAddress raspberryIP(10, 171, 244, 62);
+IPAddress raspberryIP(10, 240, 254, 62);
 const unsigned int port = 5000;
 
 // Client Udp
