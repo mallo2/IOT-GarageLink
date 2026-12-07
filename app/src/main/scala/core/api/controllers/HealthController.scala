@@ -2,7 +2,6 @@ package core.api.controllers
 
 import core.traits.ControllerEndpoints
 import core.health.ArduinoHealth
-import core.traits.ApiController
 import io.circe.generic.auto.*
 import sttp.tapir.*
 import sttp.tapir.generic.auto.*
