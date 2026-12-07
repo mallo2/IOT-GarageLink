@@ -2,9 +2,7 @@ package core.actor.datagetter
 
 import com.phidget22.RFID
 import core.datatype.{ReceivedData, ReceivedRfidData}
-import core.traits.Logging
-import org.apache.pekko.actor.{Actor, ActorRef, Props}
-
+import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
