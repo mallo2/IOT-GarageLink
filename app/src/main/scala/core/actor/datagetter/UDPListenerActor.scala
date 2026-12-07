@@ -3,6 +3,7 @@ package core.actor.datagetter
 
 import core.datatype.{ReceivedData, ReceivedParticleData, ReceivedTempData}
 import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
+import core.health.ArduinoHealth
 import org.apache.pekko.io.{IO, Udp}
 
 import java.net.InetSocketAddress
@@ -38,6 +39,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
   def ready(): Receive = {
     case Udp.Received(data, remote) =>
       val processed = checkAndFormatData(data.utf8String)
+      if processed.isDefined then ArduinoHealth.markDataReceived()
       processed match {
         case Some(wellFormatedData) => nextActor ! wellFormatedData
         case None => {}
