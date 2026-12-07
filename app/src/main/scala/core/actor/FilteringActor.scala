@@ -4,7 +4,8 @@ import core.actor.FilteringActor.FilterConfig
 import core.datatype.{ReceivedParticleData, ReceivedRfidData, ReceivedTempData, ReceivedWeightData}
 import org.apache.pekko.actor.{Actor, ActorRef, Props}
 
-import java.time.{LocalDateTime, Duration}
+import java.time.{Duration, LocalDateTime}
+
 import scala.util.Try
 import scala.util.Success
 import scala.util.Failure
@@ -33,9 +34,7 @@ object FilteringActor {
                      minTemperature: Double = -40.0,
                      maxTemperature: Double = 85.0,
                      minHumidity: Double = -40.0,
-                     maxHumidity: Double = 850,
-                     minWeight: Double = 0,
-                     maxWeight: Double = 750
+                     maxHumidity: Double = 850.0
                    )
 
   /**
@@ -92,10 +91,8 @@ class FilteringActor(nextActor: ActorRef, filterConfig: FilterConfig) extends Ac
     val currentTime = LocalDateTime.now()
 
     Try(LocalDateTime.parse(dataTime)) match {
-
       case Success(parsedTime) =>
         val difference = Duration.between(parsedTime, currentTime).getSeconds
-
         difference >= 0 && difference <= maxTimeDifferenceAuthorised
 
       case Failure(_) =>

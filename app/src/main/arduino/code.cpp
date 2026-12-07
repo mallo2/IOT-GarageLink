@@ -7,7 +7,7 @@ char ssid[] = "OnePlus15";
 char password[] = "anas.anaa";
 
 // Adresse IP du Raspberry Pi
-IPAddress raspberryIP(10, 171, 244, 247);
+IPAddress raspberryIP(10, 171, 244, 62);
 const unsigned int port = 5000;
 
 // Client Udp
@@ -19,6 +19,7 @@ RTCZero rtc;
 // Temperature sensor pin
 const int DHTPIN = 2;
 const int TEMPALARM = 40;
+const uint16_t PARTICLE_ALARM[3] = {25, 15, 45};
 
 //buzzer sensor pin
 const int BUZZERPIN = 5;
@@ -55,8 +56,8 @@ void initTime() {
 }
 
 String timeString() {
-  char buf[9];
-  sprintf(buf, "%02d:%02d:%02d", rtc.getHours(), rtc.getMinutes(), rtc.getSeconds());
+  char buf[32];
+  sprintf(buf, "%04d-%02d-%02dT%02d:%02d:%02d", 2000 + rtc.getYear(), rtc.getMonth(), rtc.getDay(), rtc.getHours(), rtc.getMinutes(), rtc.getSeconds());
   return String(buf);
 }
 
@@ -168,21 +169,33 @@ void loop() {
   uint16_t particleSensorValues[3];
   uint16_t TempSensorValues[2];
 
-  if (particleSensor(particleSensorValues)) {
+  bool particlesOk = particleSensor(particleSensorValues);
+  bool tempOk = TempSensor(TempSensorValues);
+
+  if (particlesOk) {
     String message = "pms5003;" + String(particleSensorValues[0]) + "," + String(particleSensorValues[1]) + "," + String(particleSensorValues[2]) + ";" + timeString();
     sendUdp(message);
   }
 
-  if (TempSensor(TempSensorValues)) {
+  if (tempOk) {
     String message = "dht11;" + String(TempSensorValues[0]) + "," + String(TempSensorValues[1]) + ";" + timeString();
     sendUdp(message);
+    }
 
-      if (TempSensorValues[0] > TEMPALARM) {
-        tone(BUZZERPIN, 3000);
-        delay(100);
-        noTone(BUZZERPIN);
-        delay(100);
+  if (particlesOk && tempOk && TempSensorValues[0] > TEMPALARM) {
+    bool allAbove = true;
+    for (int i = 0; i < 3; i++) {
+      if (particleSensorValues[i] < PARTICLE_ALARM[i]) {
+        allAbove = false;
+        break;
       }
+    }
 
+    if (allAbove) {
+      tone(BUZZERPIN, 3000);
+      delay(100);
+      noTone(BUZZERPIN);
+      delay(100);
+    }
   }
 }

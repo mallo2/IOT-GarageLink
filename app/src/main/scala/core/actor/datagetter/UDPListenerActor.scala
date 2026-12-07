@@ -41,7 +41,8 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
       val processed = checkAndFormatData(data.utf8String)
       if processed.isDefined then ArduinoHealth.markDataReceived()
       processed match {
-        case Some(wellFormatedData) => nextActor ! wellFormatedData
+        case Some(wellFormatedData) =>
+          nextActor ! wellFormatedData
         case None => {}
       }
   }

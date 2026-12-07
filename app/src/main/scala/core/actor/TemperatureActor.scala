@@ -19,7 +19,8 @@ class TemperatureActor extends HistoryActor[TemperatureValue](100) {
   override protected def extractValue(temperatureData: Any): Option[TemperatureValue] = {
 
      temperatureData match {
-       case temperatureData: ReceivedTempData => Some(TemperatureValue(temperatureData.temperature))
+       case temperatureData: ReceivedTempData =>
+         Some(TemperatureValue(temperatureData.temperature))
        case _ => None
      }
 

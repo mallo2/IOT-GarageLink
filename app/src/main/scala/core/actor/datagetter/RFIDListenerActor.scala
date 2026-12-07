@@ -2,7 +2,11 @@ package core.actor.datagetter
 
 import com.phidget22.RFID
 import core.datatype.{ReceivedData, ReceivedRfidData}
-import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
+import core.traits.Logging
+import org.apache.pekko.actor.{Actor, ActorRef, Props}
+
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 import java.time.LocalDateTime
 
@@ -65,7 +69,7 @@ class RFIDListenerActor(nextActor: ActorRef) extends Actor with ActorLogging {
     if (tag.isEmpty)
       return None
 
-    val currentTime = LocalDateTime.now().toString
+    val currentTime = LocalDateTime.now().toString()
 
     Some(ReceivedRfidData(tag = tag, time = currentTime))
   }
