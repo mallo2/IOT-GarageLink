@@ -1,5 +1,5 @@
 
-package core.datagetter
+package core.actor.fake
 
 import core.actor.RFIDActor.toolTags
 import core.datatype._
@@ -13,7 +13,7 @@ object FakeDataGenerator {
   private def currentTime: String =
     LocalDateTime.now().withNano(0).toString
 
-  // Génération de données de particules
+  // Generating particle data
   def generateParticleData(): ReceivedParticleData = {
     ReceivedParticleData(
       id = "pms5003",
@@ -24,7 +24,7 @@ object FakeDataGenerator {
     )
   }
 
-  // Génération de données de température et humidité
+  // Generating temp data
   def generateTempData(): ReceivedTempData = {
     ReceivedTempData(
       id = "dht11",
@@ -34,7 +34,7 @@ object FakeDataGenerator {
     )
   }
 
-  // Génération de données RFID
+  // Generating RFID data
   def generateRfidData(): ReceivedRfidData = {
     ReceivedRfidData(
       tag = toolTags(random.nextInt(toolTags.size)),
@@ -42,7 +42,7 @@ object FakeDataGenerator {
     )
   }
 
-  // Génération d'un type de données aléatoire
+  // Generating Random data type data
   def generateRandomData(): ReceivedData = {
     random.nextInt(3) match {
       case 0 => generateParticleData()

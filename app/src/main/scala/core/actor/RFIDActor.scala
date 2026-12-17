@@ -13,7 +13,7 @@ object RFIDActor {
 
   private[core] val toolTags = List("hammer", "screwdriver", "wrench")
 
-    /**
+  /**
    * Create Props for a RFIDActor .
    *
    * @param notificationsActor acteur qui envoie les push

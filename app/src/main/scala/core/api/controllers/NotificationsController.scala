@@ -24,7 +24,7 @@ final case class ToolSubscriptionRequest(expoPushToken: String, toolName: String
 
 final case class SubscriptionState(subscribed: Boolean)
 
-class NotificationsController(notificationsActor: ActorRef, pushClient: NotificationsPush)(using ExecutionContext) extends ControllerEndpoints:
+class NotificationsController(notificationsActor: ActorRef, pushClient: NotificationsPush)(using ExecutionContext) extends ControllerEndpoints {
 
   private type ApiError = (StatusCode, String)
 
@@ -115,3 +115,4 @@ class NotificationsController(notificationsActor: ActorRef, pushClient: Notifica
       }
 
   override val endpoints: List[ServerEndpoint[Any, Future]] = List(list, subscribe, unsubscribe)
+}
