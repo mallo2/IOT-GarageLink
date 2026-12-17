@@ -1,6 +1,5 @@
 package core.actor.datagetter
 
-
 import core.datatype.{ReceivedData, ReceivedParticleData, ReceivedTempData}
 import org.apache.pekko.actor.{Actor, ActorLogging, ActorRef, Props}
 import core.health.ArduinoHealth
@@ -67,15 +66,18 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
     if (sensorName.isEmpty || rawValues.isEmpty || timeStamp.isEmpty)
       return None
 
-    val values = rawValues.map(v => Try(v.toDouble).toOption)
-    val flattenValues = values.flatten.toList
+    val flattenValues = for {
+      v <- rawValues.toList
+      doubleValue <- Try(v.toDouble).toOption
+    } yield doubleValue
+
 
     if (Try(LocalDateTime.parse(timeStamp)).isFailure)
       return None
 
     sensorName.match {
       case "pms5003" =>
-        if (values.length == 3) {
+        if (flattenValues.length == 3) {
           Some(
             ReceivedParticleData(
               id = sensorName,
@@ -90,7 +92,7 @@ class UDPListenerActor(nextActor: ActorRef, ip: String, port: Int) extends Actor
         }
 
       case "dht11" =>
-        if (values.length == 2) {
+        if (flattenValues.length == 2) {
           Some(
             ReceivedTempData(
               id = sensorName,

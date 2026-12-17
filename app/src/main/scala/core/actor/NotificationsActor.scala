@@ -16,6 +16,13 @@ object NotificationsActor {
   final case class SubscriptionResult(subscribed: Boolean)
   final case class ToolsResult(tools: Vector[String])
 
+  /**
+   * Create Props for a Notifications Actor .
+   *
+   * @param push services used to push notification to the client
+   *
+   * @return a Props for creating a Notifications Actor.
+   */
   def props(push: NotificationsPush) = Props(new NotificationsActor(push))
 }
 

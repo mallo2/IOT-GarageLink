@@ -1,6 +1,7 @@
 import com.phidget22.VoltageRatioInput
-import core.actor.datagetter.{FakeDataGeneratorActor, RFIDListenerActor, UDPListenerActor, WeightListenerActor}
+import core.actor.datagetter.{RFIDListenerActor, UDPListenerActor, WeightListenerActor}
 import core.actor.{DispatcherActor, FilteringActor, NotificationsActor, ParticleActor, RFIDActor, TemperatureActor, WeightActor}
+import core.actor.fake.FakeDataGeneratorActor
 import core.api.HttpServer
 import core.api.controllers.{HealthController, NotificationsController, ParticleController, RFIDController, TemperatureController, WeightController}
 import core.config.AppConfig
