@@ -11,7 +11,7 @@ object RFIDActor {
   final case class Get(tag: String) 
   case object GetAll 
 
-  private val Tools = List("hammer", "screwdriver", "wrench")
+  private[core] val toolTags = List("hammer", "screwdriver", "wrench")
 
     /**
    * Create Props for a RFIDActor .
@@ -26,7 +26,7 @@ object RFIDActor {
 class RFIDActor(notificationsActor: ActorRef) extends Actor with ActorLogging {
   import RFIDActor._
 
-  private var states: Map[String, ToolState] = Tools.map(tag => tag -> ToolState.In).toMap
+  private var states: Map[String, ToolState] = toolTags.map(tag => tag -> ToolState.In).toMap
 
   def receive: Receive = {
     case Scan(tag, time) =>

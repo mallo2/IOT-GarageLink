@@ -16,7 +16,7 @@ import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
 // DTO that will be transformed into JSON
-final case class ParticleValue(ufp: Double, fp: Double, p: Double)
+final case class ParticleValue(ufp: Double, fp: Double, p: Double, time: String)
 final case class ParticleHistory(particleValues: Vector[ParticleValue])
 
 class ParticleController(particleActor: ActorRef)(using ExecutionContext) extends ControllerEndpoints{
