@@ -18,7 +18,7 @@ object ParticleActor {
 class ParticleActor extends HistoryActor[ParticleValue](100) {
   override protected def extractValue(particleData: Any ): Option[ParticleValue]= {
     particleData match{
-      case particleData: ReceivedParticleData =>Some(ParticleValue(particleData.ufp,particleData.fp,particleData.p))
+      case particleData: ReceivedParticleData =>Some(ParticleValue(particleData.ufp, particleData.fp, particleData.p, particleData.time))
       case _ => None
     }
   }

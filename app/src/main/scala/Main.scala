@@ -23,7 +23,7 @@ final case class Actors(
                          rfidListener: ActorRef,
                          weightListener: ActorRef,
                          filteringActor: ActorRef,
-//                         fakeDataGeneratorActor: ActorRef,
+                         fakeDataGeneratorActor: ActorRef,
 )
 
 private def createActors()(using system: ActorSystem, notificationsPush: NotificationsPush): Actors ={
@@ -41,9 +41,9 @@ private def createActors()(using system: ActorSystem, notificationsPush: Notific
   val weightListener= system.actorOf(WeightListenerActor.props(filteringActor,sensor),"weight-listener")
   val udpListener = system.actorOf(UDPListenerActor.props(filteringActor, AppConfig.udpHost, AppConfig.udpPort), "udp")
   val rfidListener = system.actorOf(RFIDListenerActor.props(filteringActor), "rfid-listener")
-//  val fakeDataGeneratorActor= system.actorOf(FakeDataGeneratorActor.props(filteringActor),"fake-data")
+  val fakeDataGeneratorActor= system.actorOf(FakeDataGeneratorActor.props(filteringActor),"fake-data")
 
-  Actors(temperature, particle, weight,rfid, notificationsActor, dispatcher, udpListener, rfidListener,weightListener,filteringActor)
+  Actors(temperature, particle, weight,rfid, notificationsActor, dispatcher, udpListener, rfidListener,weightListener,filteringActor, fakeDataGeneratorActor)
 }
 
 private def startHttpServer(actors: Actors)(using typedSystem: typed.ActorSystem[Nothing], ec: ExecutionContext, notificationsPush: NotificationsPush): Unit = {

@@ -16,7 +16,7 @@ import scala.concurrent.duration.*
 import scala.concurrent.{ExecutionContext, Future}
 
 // DTO that will be transformed into JSON
-final case class TemperatureValue(temperature: Double)
+final case class TemperatureValue(temperature: Double, time: String)
 final case class TemperatureHistory(temperatureValues: Vector[TemperatureValue])
 
 class TemperatureController(temperatureActor: ActorRef)(using ExecutionContext) extends ControllerEndpoints{

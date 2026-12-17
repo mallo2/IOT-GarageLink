@@ -1,8 +1,9 @@
 
 package core.datagetter
 
+import core.actor.RFIDActor.toolTags
 import core.datatype._
-import java.time.LocalTime
+import java.time.LocalDateTime
 import scala.util.Random
 
 object FakeDataGenerator {
@@ -10,7 +11,7 @@ object FakeDataGenerator {
   private val random = new Random()
 
   private def currentTime: String =
-    LocalTime.now().withNano(0).toString
+    LocalDateTime.now().withNano(0).toString
 
   // Génération de données de particules
   def generateParticleData(): ReceivedParticleData = {
@@ -36,7 +37,7 @@ object FakeDataGenerator {
   // Génération de données RFID
   def generateRfidData(): ReceivedRfidData = {
     ReceivedRfidData(
-      tag = s"RFID-${random.nextInt(10000)}",
+      tag = toolTags(random.nextInt(toolTags.size)),
       time = currentTime
     )
   }

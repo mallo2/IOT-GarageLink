@@ -20,7 +20,7 @@ class TemperatureActor extends HistoryActor[TemperatureValue](100) {
 
      temperatureData match {
        case temperatureData: ReceivedTempData =>
-         Some(TemperatureValue(temperatureData.temperature))
+         Some(TemperatureValue(temperatureData.temperature, temperatureData.time))
        case _ => None
      }
 
