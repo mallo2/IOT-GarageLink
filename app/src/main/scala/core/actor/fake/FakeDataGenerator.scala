@@ -42,12 +42,21 @@ object FakeDataGenerator {
     )
   }
 
+  // Generating weight data
+  def generateWeightData(): ReceivedWeightData = {
+    ReceivedWeightData(
+      weight = random.nextDouble() * 750,
+      time = currentTime
+    )
+  }
+
   // Generating Random data type data
   def generateRandomData(): ReceivedData = {
-    random.nextInt(3) match {
+    random.nextInt(4) match {
       case 0 => generateParticleData()
       case 1 => generateTempData()
       case 2 => generateRfidData()
+      case 3 => generateWeightData()
     }
   }
 }
